@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Dance Generator - Create Couple Dance Videos from Photos</title>
+    <meta name="description" content="Transform two photos into a beautiful couple dance video with AI Dance Generator. Upload photos of two people and watch them dance together in seconds.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #ec4899;
+            --bg-light: #f9fafb;
+            --bg-white: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-white);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-white);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            margin: 2rem auto;
+            max-width: 800px;
+        }
+
+        .template-selector {
+            margin-bottom: 2rem;
+        }
+
+        .template-selector h3 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .template-card {
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-light);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+            background: #f5f3ff;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-dark);
+        }
+
+        .template-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .template-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-box {
+            border: 2px dashed var(--border);
+            border-radius: 0.75rem;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-light);
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary);
+            background: #f9fafb;
+        }
+
+        .upload-box.has-image {
+            border-style: solid;
+            border-color: var(--primary);
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .upload-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.125rem;
+        }
+
+        .upload-hint {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+
+        .preview-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 2rem;
+            height: 2rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .message.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 3rem 0;
+            background: var(--bg-white);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .step {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .step-number {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+        }
+
+        .step h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .step p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--text-primary);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        footer p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            line-height: 1.8;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (min-width: 640px) {
+            .upload-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.25rem;
+            }
+
+            .steps-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .upload-section {
+                padding: 3rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            h1 {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">✨ AI Dance Generator</div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>Turn Photos Into Dance Videos</h1>
+                <p>Upload two photos and watch them dance together in a beautiful AI-generated video</p>
+            </div>
+        </section>
+
+        <section class="container">
+            <div class="upload-section">
+                <div class="template-selector">
+                    <h3>Choose Template</h3>
+                    <div class="template-grid">
+                        <div class="template-card selected" data-template="couple-dance">
+                            <div class="template-name">💃 Couple Dance</div>
+                            <div class="template-desc">A romantic dance for two people</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-grid">
+                    <div class="upload-box" id="upload1">
+                        <div class="upload-content">
+                            <div class="upload-label">Person 1</div>
+                            <div class="upload-hint">Click to upload photo</div>
+                        </div>
+                        <input type="file" id="file1" accept="image/*">
+                    </div>
+
+                    <div class="upload-box" id="upload2">
+                        <div class="upload-content">
+                            <div class="upload-label">Person 2</div>
+                            <div class="upload-hint">Click to upload photo</div>
+                        </div>
+                        <input type="file" id="file2" accept="image/*">
+                    </div>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">Generate Dance Video</button>
+                <div class="message" id="message"></div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <div class="container">
+                <h2 class="section-title">How It Works</h2>
+                <div class="steps-grid">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>Upload Photos</h3>
+                        <p>Select two photos of people you want to see dancing together</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>Choose Template</h3>
+                        <p>Pick from our collection of dance styles and movements</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>Get Your Video</h3>
+                        <p>AI generates a beautiful dance video in vertical format</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>
+                Please only upload photos that you have permission to use.<br>
+                Respect others' privacy and intellectual property rights.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Photo upload handling
+        const uploads = [
+            { box: document.getElementById('upload1'), input: document.getElementById('file1'), file: null },
+            { box: document.getElementById('upload2'), input: document.getElementById('file2'), file: null }
+        ];
+
+        uploads.forEach((upload, index) => {
+            upload.box.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('remove-btn')) {
+                    upload.input.click();
+                }
+            });
+
+            upload.input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    upload.file = file;
+                    displayPreview(upload, file);
+                }
+            });
+        });
+
+        function displayPreview(upload, file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                upload.box.classList.add('has-image');
+                upload.box.innerHTML = `
+                    <div class="preview-container">
+                        <img src="${e.target.result}" alt="Preview" class="preview-image">
+                        <button class="remove-btn" onclick="removeImage(${uploads.indexOf(upload)})" title="Remove photo">&times;</button>
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        window.removeImage = function(index) {
+            const upload = uploads[index];
+            upload.file = null;
+            upload.input.value = '';
+            upload.box.classList.remove('has-image');
+            upload.box.innerHTML = `
+                <div class="upload-content">
+                    <div class="upload-label">Person ${index + 1}</div>
+                    <div class="upload-hint">Click to upload photo</div>
+                </div>
+            `;
+        };
+
+        // Generate button handling
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            const message = document.getElementById('message');
+            const hasPhoto1 = uploads[0].file !== null;
+            const hasPhoto2 = uploads[1].file !== null;
+
+            if (!hasPhoto1 || !hasPhoto2) {
+                message.className = 'message error';
+                message.textContent = 'Please upload both photos to continue.';
+                message.style.display = 'block';
+            } else {
+                message.className = 'message info';
+                message.textContent = '🎬 Video generation is coming in the next version! Your photos look great and are ready to go.';
+                message.style.display = 'block';
+            }
+
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 5000);
+        });
+
+        // Template selection (for future templates)
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>
